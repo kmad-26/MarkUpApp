@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] - MarkUp</title>
+
+    <!-- Retain Bootstrap for existing CRUD pages. -->
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Our custom styling takes priority. -->
+    <link rel="stylesheet"
+          href="~/css/forum.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+    <header class="topbar">
+        <a asp-page="/Index" class="brand">
+            ▤ MarkUp
+        </a>
+
+        <span>My Workspace</span>
+    </header>
+
+    <div class="workspace">
+
+        <aside class="sidebar">
+            <nav aria-label="Workspace">
+
+                <p class="nav-label">WORKSPACE</p>
+
+                <a asp-page="/Index">
+                    ⌂ Home
+                </a>
+
+                <a asp-page="/NotecardPages/Index">
+                    ▤ All Notecards
+                </a>
+
+                <a asp-page="/TagPages/Index">
+                    ◇ Manage Tags
+                </a>
+
+                <hr />
+
+                <div class="section-heading">
+                    <a asp-page="/GroupPages/Index">
+                        Groups
+                    </a>
+
+                    <a asp-page="/GroupPages/Create"
+                       aria-label="New group">
+                        +
+                    </a>
+                </div>
+
+                @await Component.InvokeAsync("GroupSidebar")
+
+                <a asp-page="/GroupPages/Create">
+                    + New Group
+                </a>
+
+                <hr />
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

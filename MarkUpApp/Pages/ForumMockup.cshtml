@@ -1,0 +1,76 @@
+@page
+@{
+    Layout = "/Pages/Shared/_CustomLayout.cshtml";
+    ViewData["Title"] = "Mathematics";
+}
+<div class="forum-heading"><div class="folder-icon">▤</div><div><h1>Mathematics</h1><p>Organize your mathematics notes.</p></div></div>
+<p class="prototype-label">Design preview · Sample data · Nothing is saved</p>
+<section class="composer" aria-labelledby="composer-title">
+    <h2 id="composer-title">Create a Notecard</h2>
+    <label for="note-title">Title</label>
+    <input id="note-title" placeholder="Notecard title..." />
+    <label for="note-body">Notes</label>
+    <textarea id="note-body" rows="4" placeholder="Write your notes here..."></textarea>
+    <div class="tag-row" aria-label="Sample tags">
+        <span class="muted">Tags</span>
+        <span class="tag blue">Algebra</span><span class="tag green">Formulas</span><span class="tag amber">Exam Review</span>
+    </div>
+    <div class="composer-footer"><small>Preview only</small><button class="primary" type="button" disabled>Create Notecard</button></div>
+</section>
+<section aria-label="Notecard preview list">
+    <label class="search-label" for="note-search">Search sample Notecards</label>
+    <input id="note-search" type="search" placeholder="Search Notecards..." />
+    <div class="filter-row">
+        <label for="sort-order" class="muted">Sort</label>
+        <select id="sort-order"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select>
+        <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter blue" data-filter="Algebra" aria-pressed="false">Algebra</button>
+        <button type="button" class="filter green" data-filter="Formulas" aria-pressed="false">Formulas</button>
+        <button type="button" class="filter amber" data-filter="Exam Review" aria-pressed="false">Exam Review</button>
+    </div>
+    <p id="note-count" class="muted" aria-live="polite">3 Notecards</p>
+    <div id="note-list" class="note-list">
+        <article class="note-card" data-tags="Algebra,Formulas" data-date="2026-12-06"><h2>Quadratic Equations</h2><p>Solving equations in the form ax² + bx + c = 0 using the quadratic formula.</p><footer><div class="tag-row"><span class="tag blue">Algebra</span><span class="tag green">Formulas</span></div><time datetime="2026-12-06">Dec 6, 2026</time></footer></article>
+        <article class="note-card" data-tags="Algebra" data-date="2026-12-05"><h2>Linear Functions</h2><p>Understanding slope, intercepts and graphing linear equations.</p><footer><div class="tag-row"><span class="tag blue">Algebra</span></div><time datetime="2026-12-05">Dec 5, 2026</time></footer></article>
+        <article class="note-card" data-tags="Exam Review" data-date="2026-12-04"><h2>Unit Circle</h2><p>Important angles, trigonometric values and memorization techniques.</p><footer><div class="tag-row"><span class="tag amber">Exam Review</span></div><time datetime="2026-12-04">Dec 4, 2026</time></footer></article>
+    </div>
+    <p id="empty-state" hidden>No matching Notecards.</p>
+</section>
+@section Scripts {
+<script>
+    // Client-side preview only: no requests to the database.
+    const list = document.querySelector('#note-list');
+    const cards = Array.from(list.querySelectorAll('.note-card'));
+    const search = document.querySelector('#note-search');
+    const sort = document.querySelector('#sort-order');
+    const filters = document.querySelectorAll('[data-filter]');
+    let selectedTag = 'all';
+    function refreshNotes() {
+        const query = search.value.trim().toLowerCase();
+        cards.sort((a, b) => sort.value === 'title'
+            ? a.querySelector('h2').textContent.localeCompare(b.querySelector('h2').textContent)
+            : sort.value === 'oldest' ? a.dataset.date.localeCompare(b.dataset.date)
+            : b.dataset.date.localeCompare(a.dataset.date));
+        let count = 0;
+        cards.forEach(card => {
+            const matches = card.querySelector('h2').textContent.toLowerCase().includes(query)
+                && (selectedTag === 'all' || card.dataset.tags.split(',').includes(selectedTag));
+            card.hidden = !matches;
+            if (matches) count++;
+            list.appendChild(card);
+        });
+        document.querySelector('#note-count').textContent = `${count} Notecard${count === 1 ? '' : 's'}`;
+        document.querySelector('#empty-state').hidden = count !== 0;
+    }
+    search.addEventListener('input', refreshNotes);
+    sort.addEventListener('change', refreshNotes);
+    filters.forEach(button => button.addEventListener('click', () => {
+        selectedTag = button.dataset.filter;
+        filters.forEach(item => {
+            item.classList.toggle('active', item === button);
+            item.setAttribute('aria-pressed', String(item === button));
+        });
+        refreshNotes();
+    }));
+</script>
+}

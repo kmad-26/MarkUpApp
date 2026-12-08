@@ -1,0 +1,98 @@
+@page
+@model MarkUpApp.Pages.NotecardPages.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete Notecard";
+
+    var content = Model.Notecard.bodyText ?? "";
+
+    var preview = content.Length > 250
+        ? content.Substring(0, 250) + "..."
+        : content;
+}
+
+<a asp-page="./Index" class="notecard-back">
+    ← Back to Notecards
+</a>
+
+<article class="notecard-detail">
+
+    <h1>Delete Notecard</h1>
+
+    <div class="delete-warning">
+        <strong>Are you sure you want to delete this Notecard?</strong>
+
+        <p>
+            This action cannot be undone.
+            Your Groups and reusable Tags will not be deleted.
+        </p>
+    </div>
+
+    <div class="notecard-delete-preview">
+
+        <h2>@Model.Notecard.Title</h2>
+
+        <div class="notecard-breadcrumb">
+
+            @if (Model.Notecard.Group != null)
+            {
+                @if (Model.Notecard.Group.ParentGroup != null)
+                {
+                    <span>
+                        @Model.Notecard.Group.ParentGroup.Name /
+                    </span>
+                }
+
+                <span>@Model.Notecard.Group.Name</span>
+            }
+            else
+            {
+                <span>Unassigned</span>
+            }
+
+        </div>
+
+        <div class="notecard-metadata">
+            Created:
+            @Model.Notecard.dateCreated.ToString("MMMM d, yyyy")
+        </div>
+
+        <div class="notecard-tags">
+
+            @foreach (var noteTag in Model.Notecard.NoteTags
+                .OrderBy(nt => nt.Tag.Name))
+            {
+                <span class="notecard-tag">
+                    @noteTag.Tag.Name
+                </span>
+            }
+
+        </div>
+
+        <p class="delete-content-preview">
+            @(string.IsNullOrWhiteSpace(preview)
+            ? "This Notecard has no content."
+            : preview)
+        </p>
+
+    </div>
+
+    <form method="post" class="notecard-actions">
+
+        <input type="hidden"
+               name="id"
+               value="@Model.Notecard.Id" />
+
+        <a asp-page="./Details"
+           asp-route-id="@Model.Notecard.Id"
+           class="btn btn-outline-secondary">
+            Cancel
+        </a>
+
+        <button type="submit" class="btn btn-danger">
+            Delete Notecard
+        </button>
+
+    </form>
+
+</article>

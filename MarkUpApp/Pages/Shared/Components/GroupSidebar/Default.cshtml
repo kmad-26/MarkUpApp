@@ -1,0 +1,45 @@
+﻿@model IEnumerable<MarkUpApp.Models.Group>
+
+<div class="group-tree">
+
+    @if (!Model.Any())
+    {
+        <p class="sidebar-note">
+            No Groups created yet.
+        </p>
+    }
+    else
+    {
+        @foreach (var parent in Model)
+        {
+            <details class="group-branch" open>
+
+                <summary class="group-summary">
+                    @parent.Name
+                </summary>
+
+                <a asp-page="/GroupPages/Details"
+                   asp-route-id="@parent.Id"
+                   class="group-overview">
+
+                    Overview
+
+                </a>
+
+                @foreach (var child in parent.ChildGroups
+                    .OrderBy(g => g.Name))
+                {
+                    <a asp-page="/GroupPages/Details"
+                       asp-route-id="@child.Id"
+                       class="child-group">
+
+                        @child.Name
+
+                    </a>
+                }
+
+            </details>
+        }
+    }
+
+</div>

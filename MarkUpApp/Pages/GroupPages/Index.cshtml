@@ -1,0 +1,83 @@
+@page
+@model MarkUpApp.Pages.GroupPages.IndexModel
+
+@{
+    ViewData["Title"] = "Groups";
+}
+
+<h1>Groups</h1>
+
+<p>
+    <a asp-page="Create" class="btn btn-primary">Create New Group</a>
+</p>
+
+@if (Model.Group.Any())
+{
+    @foreach (var parent in Model.Group
+        .Where(g => g.ParentGroupId == null))
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h4>
+                    @parent.Name
+                    <span class="badge bg-primary">Parent Group</span>
+                </h4>
+
+                <p>
+                    Notecards: @parent.Notes.Count
+                </p>
+
+                <p>
+                    <a asp-page="./Edit"
+                       asp-route-id="@parent.Id">Edit</a> |
+                    <a asp-page="./Details"
+                       asp-route-id="@parent.Id">Details</a> |
+                    <a asp-page="./Delete"
+                       asp-route-id="@parent.Id">Delete</a>
+                </p>
+
+                @if (parent.ChildGroups.Any())
+                {
+                    <hr />
+
+                    <h5>Child Groups</h5>
+
+                    <ul class="list-group">
+                        @foreach (var child in parent.ChildGroups
+                            .OrderBy(g => g.Name))
+                        {
+                            <li class="list-group-item">
+                                <strong>@child.Name</strong>
+
+                                <span class="text-muted">
+                                    (Notecards: @child.Notes.Count)
+                                </span>
+
+                                <span class="float-end">
+                                    <a asp-page="./Edit"
+                                       asp-route-id="@child.Id">Edit</a> |
+                                    <a asp-page="./Details"
+                                       asp-route-id="@child.Id">Details</a> |
+                                    <a asp-page="./Delete"
+                                       asp-route-id="@child.Id">Delete</a>
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">
+                        No child Groups yet.
+                    </p>
+                }
+
+            </div>
+        </div>
+    }
+}
+else
+{
+    <p>No Groups have been created yet.</p>
+}

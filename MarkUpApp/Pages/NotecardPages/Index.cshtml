@@ -1,0 +1,217 @@
+
+@page
+@model MarkUpApp.Pages.NotecardPages.IndexModel
+
+@{
+    ViewData["Title"] = "All Notecards";
+}
+
+<h1>All Notecards</h1>
+
+<p>
+    <a asp-page="./Create" class="btn btn-primary">
+        + New Notecard
+    </a>
+</p>
+
+<!-- Search and filtering -->
+
+<form method="get" class="notecard-filters">
+
+    <div class="filter-field">
+
+        <label asp-for="SearchString">
+            Search
+        </label>
+
+        <input asp-for="SearchString"
+               class="form-control"
+               placeholder="Search title or content..." />
+
+    </div>
+
+    <div class="filter-field">
+
+        <label asp-for="SelectedGroupId">
+            Group
+        </label>
+
+        <select asp-for="SelectedGroupId"
+                asp-items="Model.AvailableGroups"
+                class="form-control">
+
+            <option value="">All Groups</option>
+
+        </select>
+
+    </div>
+
+    <div class="filter-field">
+
+        <label asp-for="SelectedTagId">
+            Tag
+        </label>
+
+        <select asp-for="SelectedTagId"
+                asp-items="Model.AvailableTags"
+                class="form-control">
+
+            <option value="">All Tags</option>
+
+        </select>
+
+    </div>
+
+    <div class="filter-field">
+
+        <label asp-for="SortOrder">
+            Sort By
+        </label>
+
+        <select asp-for="SortOrder" class="form-control">
+
+            <option value="newest">Newest First</option>
+
+            <option value="oldest">Oldest First</option>
+
+            <option value="updated">Recently Updated</option>
+
+            <option value="title">Title (A-Z)</option>
+
+        </select>
+
+    </div>
+
+    <div class="filter-actions">
+
+        <button type="submit" class="btn btn-primary">
+            Apply Filters
+        </button>
+
+        <a asp-page="./Index"
+           class="btn btn-outline-secondary">
+            Clear
+        </a>
+
+    </div>
+
+</form>
+
+<!-- Notecard results -->
+
+<p class="notecard-result-count">
+    @Model.Notecard.Count Notecard(s) found
+</p>
+
+@if (!Model.Notecard.Any())
+{
+    <p class="notecard-empty">
+        No Notecards match your current filters.
+    </p>
+}
+else
+{
+    <div class="table-responsive">
+
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Group</th>
+                    <th>Tags</th>
+                    <th>Date Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model.Notecard)
+                {
+                    <tr>
+
+                        <td>
+                            <a asp-page="./Details"
+                               asp-route-id="@item.Id">
+
+                                @item.Title
+
+                            </a>
+                        </td>
+
+                        <td>
+
+                            @if (item.Group != null)
+                            {
+                                @if (item.Group.ParentGroup != null)
+                                {
+                                    <span>
+                                        @item.Group.ParentGroup.Name /
+                                    </span>
+                                }
+
+                                <a asp-page="/GroupPages/Details"
+                                   asp-route-id="@item.Group.Id">
+
+                                    @item.Group.Name
+
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    Unassigned
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            @foreach (var noteTag in item.NoteTags
+                                .OrderBy(nt => nt.Tag.Name))
+                            {
+                                <span class="notecard-tag">
+                                    @noteTag.Tag.Name
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+                            @item.dateCreated.ToString("MMM d, yyyy")
+                        </td>
+
+                        <td>
+
+                            <a asp-page="./Edit"
+                               asp-route-id="@item.Id">
+                                Edit
+                            </a>
+
+                            |
+
+                            <a asp-page="./Details"
+                               asp-route-id="@item.Id">
+                                Details
+                            </a>
+
+                            |
+
+                            <a asp-page="./Delete"
+                               asp-route-id="@item.Id">
+                                Delete
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}

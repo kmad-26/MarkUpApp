@@ -1,0 +1,99 @@
+@page "{id:int?}"
+@model MarkUpApp.Pages.NotecardPages.EditModel
+
+@{
+    ViewData["Title"] = "Edit Notecard";
+}
+
+<h1>Edit Notecard</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="Notecard.Id" />
+
+            <div class="form-group">
+                <label asp-for="Notecard.Title"
+                       class="control-label"></label>
+
+                <input asp-for="Notecard.Title"
+                       class="form-control" />
+
+                <span asp-validation-for="Notecard.Title"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Notecard.bodyText"
+                       class="control-label"></label>
+
+                <textarea asp-for="Notecard.bodyText"
+                          class="form-control"
+                          rows="10"
+                          placeholder="Write your notes here..."></textarea>
+
+                <span asp-validation-for="Notecard.bodyText"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Notecard.GroupId"
+                       class="control-label">Group</label>
+
+                <select asp-for="Notecard.GroupId"
+                        asp-items="Model.AvailableGroups"
+                        class="form-control">
+
+                    <option value="">None (Unassigned)</option>
+
+                </select>
+
+                <span asp-validation-for="Notecard.GroupId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SelectedTagIds"
+                       class="control-label">Tags</label>
+
+                <select asp-for="SelectedTagIds"
+                        asp-items="Model.AvailableTags"
+                        class="form-control"
+                        multiple>
+                </select>
+
+                <span asp-validation-for="SelectedTagIds"
+                      class="text-danger"></span>
+
+                <small class="form-text text-muted">
+                    Hold Ctrl (Windows) or Command (Mac)
+                    to select multiple tags.
+                </small>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit"
+                       value="Save Changes"
+                       class="btn btn-primary" />
+
+                <a asp-page="./Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

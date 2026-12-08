@@ -1,0 +1,132 @@
+@page
+@model MarkUpApp.Pages.GroupPages.DetailsModel
+
+@{
+    ViewData["Title"] = "Group Details";
+}
+
+<h1>@Model.Group.Name</h1>
+
+<hr />
+
+<!-- Display the parent Group, if one exists. -->
+<div class="mb-4">
+    <h5>Parent Group</h5>
+
+    @if (Model.Group.ParentGroup != null)
+    {
+        <a asp-page="./Details"
+           asp-route-id="@Model.Group.ParentGroup.Id">
+            @Model.Group.ParentGroup.Name
+        </a>
+    }
+    else
+    {
+        <p class="text-muted">
+            This is a top-level Group.
+        </p>
+    }
+</div>
+
+<!-- Display the child Groups. -->
+<div class="mb-4">
+    <h4>Child Groups (@Model.Group.ChildGroups.Count)</h4>
+
+    @if (Model.Group.ChildGroups.Any())
+    {
+        <ul class="list-group">
+
+            @foreach (var child in Model.Group.ChildGroups
+                .OrderBy(g => g.Name))
+            {
+                <li class="list-group-item">
+
+                    <a asp-page="./Details"
+                       asp-route-id="@child.Id">
+                        @child.Name
+                    </a>
+
+                </li>
+            }
+
+        </ul>
+    }
+    else
+    {
+        <p class="text-muted">
+            No child Groups assigned.
+        </p>
+    }
+</div>
+
+<h2>Notecards</h2>
+
+@if (!Model.Group.Notes.Any())
+{
+    <p class="text-muted">
+        No Notecards are assigned to this Group.
+    </p>
+}
+else
+{
+    <div class="table-responsive">
+
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Date Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var note in Model.Group.Notes
+                    .OrderBy(n => n.Title))
+                {
+                    <tr>
+                        <td>
+                            <a asp-page="/NotecardPages/Details"
+                               asp-route-id="@note.Id">
+
+                                @note.Title
+
+                            </a>
+                        </td>
+
+                        <td>
+                            @note.dateCreated.ToString("MMM d, yyyy")
+                        </td>
+
+                        <td>
+                            <a asp-page="/NotecardPages/Edit"
+                               asp-route-id="@note.Id">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}
+
+<hr />
+
+<div>
+    <a asp-page="./Edit"
+       asp-route-id="@Model.Group.Id"
+       class="btn btn-primary">
+        Edit Group
+    </a>
+
+    <a asp-page="./Index"
+       class="btn btn-secondary">
+        Back to Groups
+    </a>
+</div>

@@ -1,0 +1,120 @@
+
+@page
+@model MarkUpApp.Pages.NotecardPages.DetailsModel
+
+@{
+    ViewData["Title"] = Model.Notecard.Title;
+}
+
+<a asp-page="./Index" class="notecard-back">
+    ← Back to Notecards
+</a>
+
+<article class="notecard-detail">
+
+    <!-- Group hierarchy -->
+    <div class="notecard-breadcrumb">
+
+        @if (Model.Notecard.Group != null)
+        {
+            @if (Model.Notecard.Group.ParentGroup != null)
+            {
+                <a asp-page="/GroupPages/Details"
+                   asp-route-id="@Model.Notecard.Group.ParentGroup.Id">
+
+                    @Model.Notecard.Group.ParentGroup.Name
+
+                </a>
+
+                <span> / </span>
+            }
+
+            <a asp-page="/GroupPages/Details"
+               asp-route-id="@Model.Notecard.Group.Id">
+
+                @Model.Notecard.Group.Name
+
+            </a>
+        }
+        else
+        {
+            <span>Unassigned</span>
+        }
+
+    </div>
+
+    <!-- Notecard title -->
+    <h1 class="notecard-title">
+        @Model.Notecard.Title
+    </h1>
+
+    <!-- Notecard timestamps -->
+    <div class="notecard-metadata">
+
+        <div>
+            Created:
+            @Model.Notecard.dateCreated.ToString("MMMM d, yyyy")
+        </div>
+
+        @if (Model.Notecard.dateUpdated != default(DateTime))
+        {
+            <div>
+                Last updated:
+                @Model.Notecard.dateUpdated.ToString("MMMM d, yyyy")
+            </div>
+        }
+
+    </div>
+
+    <!-- Reusable Tags -->
+    <div class="notecard-tags">
+
+        @foreach (var noteTag in Model.Notecard.NoteTags
+            .OrderBy(nt => nt.Tag.Name))
+        {
+            <span class="notecard-tag">
+                @noteTag.Tag.Name
+            </span>
+        }
+
+    </div>
+
+    <hr />
+
+    <!-- Full Notecard content -->
+    <div class="notecard-body">@if (
+        !string.IsNullOrWhiteSpace(Model.Notecard.bodyText))
+        {
+            @Model.Notecard.bodyText
+        }
+        else
+        {
+            <span class="notecard-empty">
+                This Notecard has no content yet.
+            </span>
+        }</div>
+
+    <hr />
+
+    <!-- Notecard actions -->
+    <div class="notecard-actions">
+
+        <a asp-page="./Edit"
+           asp-route-id="@Model.Notecard.Id"
+           class="btn btn-primary">
+
+            Edit Notecard
+
+        </a>
+
+        <a asp-page="./Delete"
+           asp-route-id="@Model.Notecard.Id"
+           class="btn btn-outline-danger">
+
+            Delete
+
+        </a>
+
+    </div>
+
+</article>
